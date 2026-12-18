@@ -128,3 +128,48 @@ class TestCli:
             ],
             exit_code=2,
         )
+
+    @staticmethod
+    def test_convert_to_imas_default(data_folder, qsign_reference):
+        location = data_folder / "jetto.eqdsk_out"
+        result = cli_runner(
+            cli.cli,
+            [
+                "convert",
+                "-fmt",
+                "imas",
+                "-f",
+                "1",
+                "-q",
+                f"{Sign(qsign_reference[1]).value}",
+                location.as_posix(),
+            ],
+        )
+
+        assert location.with_name(f"{location.stem}_out.nc").is_file()
+        assert not result.output
+
+    @staticmethod
+    def test_convert_to_imas_hdf5(data_folder, qsign_reference):
+        location = data_folder / "jetto.eqdsk_out"
+        database_location = data_folder / "hdf5"
+        result = cli_runner(
+            cli.cli,
+            [
+                "convert",
+                "-fmt",
+                "imas",
+                "-f",
+                "1",
+                "--imas-uri-out",
+                f"imas:hdf5?path={database_location.as_posix()}",
+                "--imas-dd-version",
+                "4.1.0",
+                "-q",
+                f"{Sign(qsign_reference[1]).value}",
+                location.as_posix(),
+            ],
+        )
+
+        assert database_location.exists()
+        assert not result.output
